@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: fertilizer-dashboard
+    runtime: node
+    plan: free
+    rootDir: backend
+    buildCommand: npm install
+    startCommand: npm start
+    disk:
+      name: fertilizer-data
+      mountPath: /opt/render/project/src/backend/db
+      sizeGB: 1
+    envVars:
+      - key: PORT
+        value: 4000

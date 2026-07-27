@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Fertilizer Market Preview — Fertistream / Aaryahan International</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">FM</div>
+      <div>
+        <div class="brand-name">Fertilizer Market Preview</div>
+        <div class="brand-sub">GLOBAL REFERENCE PRICES — AUTO-UPDATED FROM THE WORLD BANK</div>
+      </div>
+    </div>
+    <div class="control" style="min-width:120px;">
+      <label>Currency</label>
+      <select id="currencySelect">
+        <option value="INR">₹ INR</option>
+        <option value="USD">$ USD</option>
+        <option value="EUR">€ EUR</option>
+      </select>
+    </div>
+  </header>
+
+  <div id="wbBanner" class="wb-banner"></div>
+
+  <div id="fertilizerCards" class="fert-cards"></div>
+
+  <main>
+    <section class="panel">
+      <div class="panel-head">
+        <h2 id="chartTitle">Price History</h2>
+        <span id="lastPoint" class="muted"></span>
+      </div>
+      <canvas id="priceChart" height="90"></canvas>
+      <div id="noDataNote" class="no-data-note" style="display:none;"></div>
+    </section>
+
+    <section class="panel">
+      <h2>Import / Export &amp; Tender Information <span class="muted small">for selected fertilizer</span></h2>
+      <div id="tradeInfoNote" class="no-data-note"></div>
+      <div class="table-wrap"><table id="tradeTable" style="display:none;"><thead>
+        <tr><th>Date</th><th>Dir.</th><th>Buyer</th><th>Seller</th><th>Origin Port</th><th>Dest. Port</th><th>Qty (t)</th><th>Price</th></tr>
+      </thead><tbody></tbody></table></div>
+      <div class="table-wrap"><table id="tenderTable" style="display:none;"><thead>
+        <tr><th>Price</th><th>Volume (t)</th><th>Tender Holder</th><th>Issue</th><th>Close</th><th>Arrival Port</th><th>Destination</th></tr>
+      </thead><tbody></tbody></table></div>
+    </section>
+  </main>
+
+  <div id="autoRefreshNote" class="muted small" style="text-align:center;padding:0 0 24px;">Checking for new data every 30s</div>
+
+<script src="app.js"></script>
+</body>
+</html>

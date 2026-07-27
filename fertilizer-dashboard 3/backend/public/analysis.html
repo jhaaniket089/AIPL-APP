@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Tender Analysis</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">FM</div>
+      <div>
+        <div class="brand-name">Tender / Shipment Analysis</div>
+        <div class="brand-sub">GENERATED FROM YOUR ADMIN ENTRIES</div>
+      </div>
+    </div>
+    <nav>
+      <a href="index.html">Dashboard</a>
+      <a href="admin.html">Admin / Add Data</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="panel">
+      <h2>Price by fertilizer</h2>
+      <canvas id="priceChart" height="90"></canvas>
+    </section>
+
+    <section class="two-col">
+      <div class="panel">
+        <h2>Volume (tons) by tender holder</h2>
+        <canvas id="volumeChart" height="140"></canvas>
+      </div>
+      <div class="panel">
+        <h2>Tender timeline (issue → close)</h2>
+        <canvas id="timelineChart" height="140"></canvas>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>All entries</h2>
+      <div class="table-wrap">
+        <table id="detailTable">
+          <thead>
+            <tr><th>Fertilizer</th><th>Grade</th><th>Price</th><th>Volume (t)</th><th>Tender Holder</th><th>Issue</th><th>Close</th><th>Arrival Port</th><th>Destination</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+<script src="analysis.js"></script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "name": "fertilizer-dashboard-backend",
+  "version": "1.0.0",
+  "description": "Backend API + database for the fertilizer market dashboard",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "seed": "node db/seed.js"
+  },
+  "dependencies": {
+    "better-sqlite3": "^11.3.0",
+    "cors": "^2.8.5",
+    "express": "^4.19.2",
+    "multer": "^2.0.1",
+    "xlsx": "^0.18.5"
+  }
+}

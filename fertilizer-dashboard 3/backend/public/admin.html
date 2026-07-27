@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Admin — Add Data</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">FM</div>
+      <div>
+        <div class="brand-name">Fertilizer Market Dashboard</div>
+        <div class="brand-sub">ADMIN — MANUAL DATA ENTRY</div>
+      </div>
+    </div>
+    <nav>
+      <a href="index.html">Dashboard</a>
+      <a href="admin.html" class="active">Admin / Add Data</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="panel">
+      <h2>0. World Bank global reference prices (auto-fetched)</h2>
+      <p class="hint">
+        This project automatically pulls DAP, Urea, MOP (Potassium Chloride), Phosphate Rock,
+        and TSP global reference prices from the World Bank's official Commodity Markets
+        "Pink Sheet" — free, no signup, no scraping of a paywalled site. It runs once when the
+        server starts and again every 24 hours. The World Bank itself only republishes this
+        <b>once a month</b>, so re-running daily just catches the new figure the moment it's out.
+        These are <b>global</b> benchmark prices (shown under the "Global" country), not
+        India-specific or company-specific — for those, keep using sections 1–6 below.
+      </p>
+      <button class="btn btn-secondary" onclick="refreshWorldBank()">Refresh now</button>
+      <div id="wb_msg" class="msg"></div>
+    </section>
+
+    <section class="panel">
+      <h2>1. Add a single price entry</h2>
+      <p class="hint">This shows up immediately on the dashboard, tagged as Company or Market Reference.</p>
+      <div class="form-grid">
+        <label>Fertilizer
+          <select id="p_fertilizer"></select>
+        </label>
+        <label>Grade (optional)
+          <select id="p_grade"><option value="">— none —</option></select>
+        </label>
+        <label>Country
+          <select id="p_country"></select>
+        </label>
+        <label>Date
+          <input type="date" id="p_date" />
+        </label>
+        <label>Price
+          <input type="number" id="p_price" step="0.01" placeholder="e.g. 17650" />
+        </label>
+        <label>Currency
+          <select id="p_currency"><option>INR</option><option>USD</option><option>EUR</option></select>
+        </label>
+        <label>Unit
+          <input type="text" id="p_unit" value="MT" />
+        </label>
+        <label>Volume / Tender Qty (tons)
+          <input type="number" id="p_volume" placeholder="e.g. 5000" />
+        </label>
+        <label>Source type
+          <select id="p_sourcetype">
+            <option value="COMPANY">Company (our own data)</option>
+            <option value="MARKET_REFERENCE">Market reference (from internet/bulletin)</option>
+          </select>
+        </label>
+        <label>Source name
+          <input type="text" id="p_sourcename" placeholder="e.g. Our PO #1123, or FAI bulletin 21-Jul-26" />
+        </label>
+      </div>
+      <label class="hint" style="display:block;margin-bottom:10px;">Notes
+        <input type="text" id="p_notes" style="width:100%;margin-top:4px;" />
+      </label>
+      <button class="btn" onclick="submitPrice()">Add Price Entry</button>
+      <div id="p_msg" class="msg"></div>
+    </section>
+
+    <section class="panel">
+      <h2>2. Bulk import from Excel</h2>
+      <p class="hint">
+        Upload an .xlsx file. Header row (any order) must use these column names:<br />
+        <code>fertilizer_code</code>, <code>grade_name</code> (optional), <code>country_iso</code>,
+        <code>entry_date</code> (YYYY-MM-DD), <code>price</code>, <code>currency</code>, <code>unit</code>,
+        <code>volume_tons</code> (optional), <code>source_type</code> (COMPANY or MARKET_REFERENCE),
+        <code>source_name</code>, <code>company_name</code> (optional), <code>port_name</code> (optional), <code>notes</code>.<br />
+        Fertilizer codes in the seed data: MOP, SOP, DAP, UREA, NPK, SSP, PHOSPHORIC_ACID, SULPHUR.
+        Country codes: IN, CN, RU, JO, MA, BY, IL, SA, OM, CA, US, QA, EG (add more in SQL / Admin section 5).
+      </p>
+      <input type="file" id="excelFile" accept=".xlsx,.xls" />
+      <button class="btn" onclick="uploadExcel()">Upload &amp; Import</button>
+      <div id="x_msg" class="msg"></div>
+    </section>
+
+    <section class="panel">
+      <h2>3. Import / export shipment record</h2>
+      <div class="form-grid">
+        <label>Fertilizer
+          <select id="t_fertilizer"></select>
+        </label>
+        <label>Direction
+          <select id="t_direction"><option value="IMPORT">Import (into India)</option><option value="EXPORT">Export (from India)</option></select>
+        </label>
+        <label>Date
+          <input type="date" id="t_date" />
+        </label>
+        <label>Quantity (tons)
+          <input type="number" id="t_qty" />
+        </label>
+        <label>Buyer company name
+          <input type="text" id="t_buyer" placeholder="leave blank if unknown" />
+        </label>
+        <label>Seller company name
+          <input type="text" id="t_seller" placeholder="leave blank if unknown" />
+        </label>
+        <label>Origin port
+          <input type="text" id="t_originport" />
+        </label>
+        <label>Destination port
+          <input type="text" id="t_destport" />
+        </label>
+        <label>Price (optional)
+          <input type="number" id="t_price" step="0.01" />
+        </label>
+        <label>Currency
+          <select id="t_currency"><option>USD</option><option>INR</option><option>EUR</option></select>
+        </label>
+      </div>
+      <button class="btn" onclick="submitTrade()">Add Shipment Record</button>
+      <div id="t_msg" class="msg"></div>
+    </section>
+
+    <section class="panel">
+      <h2>4. Update currency conversion rates</h2>
+      <p class="hint">No live FX feed is wired in — set these to today's actual rate whenever you want the dashboard's currency switch to be accurate.</p>
+      <div class="form-grid">
+        <label>Currency<select id="fx_currency"><option>USD</option><option>EUR</option></select></label>
+        <label>Rate to ₹1 INR (i.e. 1 unit = how many INR)<input type="number" id="fx_rate" step="0.0001" placeholder="e.g. 87.50" /></label>
+      </div>
+      <button class="btn" onclick="submitFx()">Update Rate</button>
+      <div id="fx_msg" class="msg"></div>
+    </section>
+
+    <section class="panel">
+      <h2>5. Add a country or port</h2>
+      <div class="form-grid">
+        <label>New country name<input type="text" id="c_name" placeholder="e.g. Indonesia" /></label>
+        <label>ISO code (2 letters)<input type="text" id="c_iso" placeholder="e.g. ID" maxlength="2" /></label>
+      </div>
+      <button class="btn btn-secondary" onclick="submitCountry()">Add Country</button>
+      <div id="c_msg" class="msg"></div>
+    </section>
+    <section class="panel">
+      <h2>6. Fertilizer tender / shipment detail board → Analysis</h2>
+      <p class="hint">
+        Fill in one tender/shipment's details, click <b>Add to list</b>, repeat for as many
+        fertilizers/tenders as you want, then click <b>Show Analysis</b> to see them all
+        together as charts (price comparison, volume by tender holder, timeline).
+      </p>
+      <div class="form-grid">
+        <label>Fertilizer
+          <select id="td_fertilizer"></select>
+        </label>
+        <label>Grade (optional)
+          <select id="td_grade"><option value="">— none —</option></select>
+        </label>
+        <label>Country
+          <select id="td_country"></select>
+        </label>
+        <label>Price
+          <input type="number" id="td_price" step="0.01" placeholder="e.g. 620" />
+        </label>
+        <label>Currency
+          <select id="td_currency"><option>USD</option><option>INR</option><option>EUR</option></select>
+        </label>
+        <label>Volume / Quantity (tons)
+          <input type="number" id="td_volume" placeholder="e.g. 25000" />
+        </label>
+        <label>Tender holder company
+          <input type="text" id="td_holder" placeholder="e.g. IPL, MMTC, Coromandel" />
+        </label>
+        <label>Issue date
+          <input type="date" id="td_issue" />
+        </label>
+        <label>Close date
+          <input type="date" id="td_close" />
+        </label>
+        <label>Arrival port
+          <input type="text" id="td_port" placeholder="e.g. Kandla" />
+        </label>
+        <label>Destination
+          <input type="text" id="td_dest" placeholder="e.g. North India / New Delhi" />
+        </label>
+      </div>
+      <label class="hint" style="display:block;margin-bottom:10px;">Notes
+        <input type="text" id="td_notes" style="width:100%;margin-top:4px;" />
+      </label>
+      <button class="btn btn-secondary" onclick="addTenderToList()">+ Add to list</button>
+      <button class="btn" onclick="submitTenderList()" style="margin-left:8px;">Show Analysis →</button>
+      <div id="td_msg" class="msg"></div>
+
+      <div class="table-wrap" style="margin-top:14px;">
+        <table id="tenderQueueTable">
+          <thead><tr><th>Fertilizer</th><th>Price</th><th>Volume</th><th>Tender Holder</th><th>Issue</th><th>Close</th><th></th></tr></thead>
+          <tbody><tr><td colspan="7" class="muted">No entries queued yet.</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+<script src="admin.js"></script>
+</body>
+</html>
